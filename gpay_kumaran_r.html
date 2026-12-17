@@ -1,0 +1,952 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Google Pay — Interactive App Prototype</title>
+  <style>
+    :root {
+      --bg-page: #0f172a;
+      --phone-bg: #f8fafc;
+      --card: #ffffff;
+      --blue: #1a73e8;
+      --blue-dark: #1557b0;
+      --blue-soft: #e8f0fe;
+      --green: #0f9d58;
+      --green-soft: #e6f4ea;
+      --red: #d93025;
+      --red-soft: #fce8e6;
+      --amber: #f9ab00;
+      --text: #1f2937;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: radial-gradient(circle at top, #1e293b 0%, #0f172a 100%);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px 12px;
+      color: var(--text);
+    }
+
+    .demo-label {
+      color: #cbd5e1;
+      font-size: 0.85rem;
+      margin-bottom: 12px;
+      text-align: center;
+    }
+    .demo-label strong { color: #93c5fd; }
+
+    /* Mobile Phone Frame */
+    .phone {
+      width: 390px;
+      max-width: 100%;
+      height: 760px;
+      background: var(--phone-bg);
+      border-radius: 36px;
+      border: 10px solid #020617;
+      box-shadow: 0 28px 65px rgba(0, 0, 0, 0.55);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      position: relative;
+    }
+
+    /* Status Bar */
+    .status-bar {
+      background: var(--card);
+      padding: 10px 20px 6px;
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    /* App Header */
+    .app-header {
+      background: var(--card);
+      padding: 8px 16px 12px;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      border-bottom: 1px solid var(--border);
+    }
+    .search-box {
+      flex: 1;
+      background: #f1f5f9;
+      border-radius: 999px;
+      padding: 9px 14px;
+      font-size: 0.84rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      border: 1px solid transparent;
+      cursor: pointer;
+    }
+    .avatar-btn {
+      width: 36px;
+      height: 36px;
+      border-radius: 50%;
+      background: var(--blue);
+      color: #fff;
+      font-weight: 700;
+      font-size: 0.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      border: none;
+      cursor: pointer;
+    }
+
+    /* Scrollable App Content */
+    .content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px 14px 86px;
+    }
+    .content::-webkit-scrollbar { width: 4px; }
+    .content::-webkit-scrollbar-thumb { background: #cbd5e1; border-radius: 4px; }
+
+    /* Balance Card */
+    .balance-card {
+      background: linear-gradient(135deg, #1a73e8 0%, #1557b0 100%);
+      color: #fff;
+      border-radius: 18px;
+      padding: 16px;
+      margin-bottom: 14px;
+      box-shadow: 0 8px 20px rgba(26, 115, 232, 0.25);
+    }
+    .balance-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.78rem;
+      opacity: 0.9;
+    }
+    .balance-amt {
+      font-size: 1.7rem;
+      font-weight: 700;
+      margin: 6px 0 4px;
+      letter-spacing: -0.5px;
+    }
+    .upi-chip {
+      font-size: 0.72rem;
+      background: rgba(255, 255, 255, 0.18);
+      display: inline-block;
+      padding: 3px 10px;
+      border-radius: 999px;
+    }
+
+    /* Quick Actions Grid */
+    .quick-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 16px;
+    }
+    .q-btn {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 10px 4px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .q-btn:hover {
+      border-color: var(--blue);
+      background: var(--blue-soft);
+    }
+    .q-icon {
+      font-size: 1.25rem;
+    }
+    .q-label {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text);
+      text-align: center;
+    }
+
+    /* Section Header */
+    .sec-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--text);
+      margin: 10px 0 8px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .sec-title small {
+      color: var(--blue);
+      font-weight: 600;
+      font-size: 0.74rem;
+      cursor: pointer;
+    }
+
+    /* People Row */
+    .people-row {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-bottom: 14px;
+    }
+    .person {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+    }
+    .p-circle {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      color: #fff;
+      font-size: 1rem;
+      border: 2px solid #fff;
+      box-shadow: 0 3px 8px rgba(0, 0, 0, 0.12);
+    }
+    .p-circle.risky {
+      border: 2px dashed var(--red);
+    }
+    .p-name {
+      font-size: 0.7rem;
+      color: var(--text);
+      font-weight: 600;
+      text-align: center;
+      line-height: 1.15;
+    }
+
+    /* Cards */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 13px;
+      margin-bottom: 12px;
+    }
+
+    /* Reminder Banner */
+    .reminder-card {
+      background: #fffbeb;
+      border: 1px solid #fde68a;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+    }
+    .reminder-card .txt {
+      font-size: 0.78rem;
+      line-height: 1.35;
+      color: #92400e;
+    }
+    .mini-btn {
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+    .mini-btn.amber { background: #d97706; }
+    .mini-btn.green { background: var(--green); }
+    .mini-btn.outline {
+      background: transparent;
+      color: var(--blue);
+      border: 1px solid var(--blue);
+    }
+
+    /* Transactions List */
+    .txn-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 9px 0;
+      border-bottom: 1px solid #f1f5f9;
+    }
+    .txn-item:last-child { border-bottom: none; padding-bottom: 2px; }
+    .txn-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .txn-dot {
+      width: 34px;
+      height: 34px;
+      border-radius: 50%;
+      background: var(--blue-soft);
+      color: var(--blue);
+      font-weight: 700;
+      font-size: 0.85rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+    .txn-title { font-size: 0.84rem; font-weight: 600; }
+    .txn-sub { font-size: 0.7rem; color: var(--muted); }
+    .txn-amt { font-size: 0.86rem; font-weight: 700; }
+    .txn-amt.out { color: var(--text); }
+    .txn-amt.in { color: var(--green); }
+
+    /* Bottom Navigation */
+    .bottom-nav {
+      position: absolute;
+      bottom: 0;
+      left: 0;
+      right: 0;
+      background: var(--card);
+      border-top: 1px solid var(--border);
+      display: flex;
+      justify-content: space-around;
+      padding: 9px 6px 12px;
+    }
+    .nav-btn {
+      background: none;
+      border: none;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 3px;
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .nav-btn.active { color: var(--blue); }
+
+    /* Floating Ask AI Button */
+    .ai-fab {
+      position: absolute;
+      right: 14px;
+      bottom: 66px;
+      background: linear-gradient(135deg, #1a73e8, #7c3aed);
+      color: #fff;
+      border: none;
+      border-radius: 999px;
+      padding: 10px 14px;
+      font-size: 0.76rem;
+      font-weight: 700;
+      box-shadow: 0 8px 20px rgba(124, 58, 237, 0.4);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    /* Modals / Drawers */
+    .modal-backdrop {
+      display: none;
+      position: absolute;
+      inset: 0;
+      background: rgba(15, 23, 42, 0.6);
+      z-index: 20;
+      align-items: flex-end;
+    }
+    .modal-backdrop.open { display: flex; }
+    .sheet {
+      width: 100%;
+      background: #fff;
+      border-radius: 24px 24px 0 0;
+      padding: 18px 18px 24px;
+      max-height: 88%;
+      overflow-y: auto;
+      animation: slideUp 0.22s ease;
+    }
+    @keyframes slideUp {
+      from { transform: translateY(100%); }
+      to { transform: translateY(0); }
+    }
+    .sheet-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+    .sheet-head h3 { font-size: 1rem; }
+    .close-btn {
+      background: #f1f5f9;
+      border: none;
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .field { margin-bottom: 12px; }
+    .field label {
+      display: block;
+      font-size: 0.74rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+    .field input, .field select {
+      width: 100%;
+      padding: 10px 12px;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      font-size: 0.92rem;
+      outline: none;
+    }
+    .field input:focus { border-color: var(--blue); }
+
+    .primary-btn {
+      width: 100%;
+      background: var(--blue);
+      color: #fff;
+      border: none;
+      padding: 12px;
+      border-radius: 12px;
+      font-size: 0.92rem;
+      font-weight: 700;
+      cursor: pointer;
+      margin-top: 6px;
+    }
+    .primary-btn:hover { background: var(--blue-dark); }
+
+    /* Scam Alert Box */
+    .scam-alert {
+      display: none;
+      background: var(--red-soft);
+      border: 1px solid #f5c2c0;
+      color: #b3261e;
+      border-radius: 12px;
+      padding: 10px 12px;
+      font-size: 0.78rem;
+      line-height: 1.4;
+      margin-bottom: 10px;
+    }
+    .scam-alert.show { display: block; }
+
+    /* Success Screen */
+    .success-box {
+      text-align: center;
+      padding: 16px 8px;
+    }
+    .check-circle {
+      width: 60px;
+      height: 60px;
+      border-radius: 50%;
+      background: var(--green);
+      color: #fff;
+      font-size: 1.9rem;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto 12px;
+    }
+
+    /* Chat Drawer */
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      max-height: 280px;
+      overflow-y: auto;
+      margin-bottom: 10px;
+      padding-right: 4px;
+    }
+    .msg {
+      padding: 9px 12px;
+      border-radius: 14px;
+      font-size: 0.8rem;
+      line-height: 1.4;
+      max-width: 88%;
+    }
+    .msg.ai { background: #f1f5f9; color: var(--text); align-self: flex-start; }
+    .msg.user { background: var(--blue); color: #fff; align-self: flex-end; }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .prompt-chip {
+      background: var(--blue-soft);
+      color: var(--blue);
+      border: 1px solid #bfdbfe;
+      border-radius: 999px;
+      padding: 5px 10px;
+      font-size: 0.72rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    /* Toast */
+    .toast {
+      position: absolute;
+      top: 56px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: #0f172a;
+      color: #fff;
+      font-size: 0.76rem;
+      padding: 8px 14px;
+      border-radius: 999px;
+      z-index: 40;
+      display: none;
+      white-space: nowrap;
+      box-shadow: 0 6px 18px rgba(0,0,0,0.3);
+    }
+    .toast.show { display: block; }
+
+    /* QR Scanner Overlay */
+    .qr-frame {
+      height: 190px;
+      border: 3px dashed var(--blue);
+      border-radius: 18px;
+      background: #0f172a;
+      color: #93c5fd;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 12px;
+      font-size: 0.82rem;
+    }
+
+    .tab-view { display: none; }
+    .tab-view.active { display: block; }
+  </style>
+</head>
+<body>
+  <div class="demo-label">
+    <strong>Interactive Google Pay Prototype</strong> — Try Pay, Split Bill, AI Due Reminder, QR Scan, Fraud Alert &amp; Ask AI
+  </div>
+
+  <div class="phone">
+    <div class="toast" id="toast"></div>
+
+    <!-- Status Bar -->
+    <div class="status-bar">
+      <span>9:41</span>
+      <span>5G  •  100%</span>
+    </div>
+
+    <!-- Header -->
+    <div class="app-header">
+      <div class="search-box" onclick="openAI()">
+        <span>🔍</span>
+        <span>Pay anyone or ask AI...</span>
+      </div>
+      <button class="avatar-btn" title="Kumaran R">K</button>
+    </div>
+
+    <!-- Main Scrollable Content -->
+    <div class="content">
+      <!-- HOME VIEW -->
+      <div id="view-home" class="tab-view active">
+        <div class="balance-card">
+          <div class="balance-top">
+            <span>State Bank of India •••• 4821</span>
+            <span style="cursor:pointer;" onclick="toggleBalance()">👁 Show/Hide</span>
+          </div>
+          <div class="balance-amt" id="balance-display">₹18,450.00</div>
+          <div class="upi-chip">UPI ID: kumaranr@okaxis  •  Secured by PIN</div>
+        </div>
+
+        <div class="quick-grid">
+          <button class="q-btn" onclick="openQR()">
+            <span class="q-icon">📷</span>
+            <span class="q-label">Scan QR</span>
+          </button>
+          <button class="q-btn" onclick="openPay('Arun Kumar', 'arun@okicici', false)">
+            <span class="q-icon">💸</span>
+            <span class="q-label">Pay Contact</span>
+          </button>
+          <button class="q-btn" onclick="openSplit()">
+            <span class="q-icon">👥</span>
+            <span class="q-label">Split Bill</span>
+          </button>
+          <button class="q-btn" onclick="openAI()">
+            <span class="q-icon">✨</span>
+            <span class="q-label">Ask AI</span>
+          </button>
+        </div>
+
+        <!-- Smart AI Due Reminder -->
+        <div class="card reminder-card" id="reminder-banner">
+          <div class="txt">
+            <strong>AI Due Reminder:</strong> Electricity bill (₹650) &amp; Hostel Dinner split (₹300) due tomorrow.
+          </div>
+          <button class="mini-btn amber" onclick="payReminder()">Pay ₹300</button>
+        </div>
+
+        <div class="sec-title">
+          <span>People</span>
+          <small onclick="openPay('', '', false)">+ New UPI</small>
+        </div>
+        <div class="people-row">
+          <div class="person" onclick="openPay('Arun Kumar', 'arun@okicici', false)">
+            <div class="p-circle" style="background:#0f9d58;">A</div>
+            <div class="p-name">Arun</div>
+          </div>
+          <div class="person" onclick="openPay('Priya S', 'priya@oksbi', false)">
+            <div class="p-circle" style="background:#7c3aed;">P</div>
+            <div class="p-name">Priya</div>
+          </div>
+          <div class="person" onclick="openPay('Karthik R', 'karthik@okhdfcbank', false)">
+            <div class="p-circle" style="background:#d97706;">K</div>
+            <div class="p-name">Karthik</div>
+          </div>
+          <div class="person" onclick="openPay('Unknown Caller', 'verify-prize99@ybl', true)">
+            <div class="p-circle risky" style="background:#d93025;">!</div>
+            <div class="p-name" style="color:#b3261e;">Unknown<br>(Test Scam)</div>
+          </div>
+        </div>
+
+        <div class="sec-title">
+          <span>Recent Transactions</span>
+          <small onclick="switchNav('history', document.querySelectorAll('.nav-btn')[1])">See all</small>
+        </div>
+        <div class="card" id="recent-list"></div>
+      </div>
+
+      <!-- HISTORY VIEW -->
+      <div id="view-history" class="tab-view">
+        <div class="sec-title"><span>All Transactions &amp; Audit Log</span></div>
+        <div class="card" id="full-history-list"></div>
+      </div>
+
+      <!-- SECURITY VIEW -->
+      <div id="view-security" class="tab-view">
+        <div class="sec-title"><span>Governance, Limits &amp; AI Fraud Shield</span></div>
+        <div class="card">
+          <div style="font-size:0.86rem; font-weight:700; margin-bottom:6px;">🛡️ Active Security Controls</div>
+          <div style="font-size:0.78rem; color:#475569; line-height:1.55;">
+            • Device Binding &amp; Screen Lock: <strong>Enabled</strong><br/>
+            • Mandatory 4/6-digit UPI PIN per debit<br/>
+            • Daily UPI Transfer Limit: <strong>₹1,00,000</strong><br/>
+            • Real-Time AI Scam &amp; Anomaly Detection: <strong>Active</strong><br/>
+            • Audit Trail &amp; Auto-Refund Protection: <strong>24/7 On</strong>
+          </div>
+        </div>
+        <button class="primary-btn" style="background:#d93025;" onclick="openPay('Unknown Caller', 'verify-prize99@ybl', true)">
+          Simulate AI Scam Detection Alert
+        </button>
+      </div>
+    </div>
+
+    <!-- Floating Ask AI Button -->
+    <button class="ai-fab" onclick="openAI()">✨ Ask GPay AI</button>
+
+    <!-- Bottom Navigation -->
+    <div class="bottom-nav">
+      <button class="nav-btn active" onclick="switchNav('home', this)">
+        <span>🏠</span><span>Home</span>
+      </button>
+      <button class="nav-btn" onclick="switchNav('history', this)">
+        <span>📜</span><span>History</span>
+      </button>
+      <button class="nav-btn" onclick="switchNav('security', this)">
+        <span>🛡️</span><span>Safety</span>
+      </button>
+    </div>
+
+    <!-- PAY MODAL -->
+    <div class="modal-backdrop" id="pay-modal">
+      <div class="sheet" id="pay-form-view">
+        <div class="sheet-head">
+          <h3>💸 Send Money (UPI)</h3>
+          <button class="close-btn" onclick="closeModal('pay-modal')">✕</button>
+        </div>
+
+        <div class="scam-alert" id="scam-alert">
+          <strong>⚠️ AI Fraud Shield Warning:</strong> This recipient is flagged as suspicious / unfamiliar. Never enter your UPI PIN to receive money or claim prizes!
+        </div>
+
+        <div class="field">
+          <label>Recipient Name</label>
+          <input type="text" id="pay-name" placeholder="Enter name" />
+        </div>
+        <div class="field">
+          <label>UPI ID / Phone Number</label>
+          <input type="text" id="pay-upi" placeholder="example@okaxis" />
+        </div>
+        <div class="field">
+          <label>Amount (₹)</label>
+          <input type="number" id="pay-amt" placeholder="Enter amount" oninput="checkRisk()" />
+        </div>
+        <div class="field">
+          <label>Enter 4-Digit UPI PIN (Demo: any 4 digits)</label>
+          <input type="password" id="pay-pin" maxlength="4" placeholder="••••" />
+        </div>
+        <button class="primary-btn" onclick="submitPayment()">Confirm &amp; Pay Securely</button>
+      </div>
+
+      <div class="sheet" id="pay-success-view" style="display:none;">
+        <div class="success-box">
+          <div class="check-circle">✓</div>
+          <h3 id="success-amt" style="font-size:1.5rem; margin-bottom:4px;">₹0</h3>
+          <p id="success-to" style="font-size:0.86rem; color:#475569; margin-bottom:10px;">Paid to User</p>
+          <div id="success-ref" style="font-size:0.72rem; color:#64748b; background:#f1f5f9; padding:8px; border-radius:8px; margin-bottom:14px;">
+            UPI Ref: 000000000000
+          </div>
+          <button class="primary-btn" onclick="closeModal('pay-modal')">Done</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- SPLIT BILL MODAL -->
+    <div class="modal-backdrop" id="split-modal">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3>👥 Split Bill Equally</h3>
+          <button class="close-btn" onclick="closeModal('split-modal')">✕</button>
+        </div>
+        <div class="field">
+          <label>Expense Description</label>
+          <input type="text" id="split-desc" value="Team Dinner" />
+        </div>
+        <div class="field">
+          <label>Total Amount (₹)</label>
+          <input type="number" id="split-total" value="1200" oninput="calcSplit()" />
+        </div>
+        <div class="field">
+          <label>Number of Friends (including you)</label>
+          <input type="number" id="split-count" value="4" min="2" max="20" oninput="calcSplit()" />
+        </div>
+        <div class="card" style="background:#e8f0fe; border-color:#bfdbfe; text-align:center;">
+          <div style="font-size:0.76rem; color:#1d4ed8;">Each Person Pays</div>
+          <div id="split-result" style="font-size:1.5rem; font-weight:700; color:#1e3a8a;">₹300.00</div>
+        </div>
+        <button class="primary-btn" onclick="sendSplitReminders()">Send Smart Due Reminders</button>
+      </div>
+    </div>
+
+    <!-- QR MODAL -->
+    <div class="modal-backdrop" id="qr-modal">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3>📷 Scan Any UPI QR Code</h3>
+          <button class="close-btn" onclick="closeModal('qr-modal')">✕</button>
+        </div>
+        <div class="qr-frame">
+          <div style="font-size:2rem;">⬜</div>
+          <span>Point camera at merchant / friend QR</span>
+        </div>
+        <button class="primary-btn" onclick="simulateQRScan()">Simulate Merchant QR Scan (Campus Cafe)</button>
+      </div>
+    </div>
+
+    <!-- ASK AI MODAL -->
+    <div class="modal-backdrop" id="ai-modal">
+      <div class="sheet">
+        <div class="sheet-head">
+          <h3>✨ Ask Google Pay AI</h3>
+          <button class="close-btn" onclick="closeModal('ai-modal')">✕</button>
+        </div>
+        <div class="chip-row">
+          <button class="prompt-chip" onclick="askAI('How much did I spend recently?')">Recent spend?</button>
+          <button class="prompt-chip" onclick="askAI('Any pending dues or splits?')">Pending dues?</button>
+          <button class="prompt-chip" onclick="askAI('How do you protect me from scams?')">Scam safety?</button>
+        </div>
+        <div class="chat-box" id="chat-box">
+          <div class="msg ai">Hi Kumaran! I can summarize your spending, remind friends about split bills, or check payment safety. What do you need?</div>
+        </div>
+        <div style="display:flex; gap:8px;">
+          <input type="text" id="ai-input" placeholder="Ask something..." style="flex:1; padding:9px 12px; border:1px solid #cbd5e1; border-radius:999px; font-size:0.84rem;" onkeypress="if(event.key==='Enter') sendAIChat()" />
+          <button class="mini-btn" onclick="sendAIChat()">Send</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    let balance = 18450;
+    let showBal = true;
+    let currentRisky = false;
+
+    const txns = [
+      { name: "Arun Kumar", type: "out", amt: 450, date: "Today, 8:15 AM", note: "Lunch Split" },
+      { name: "Priya S", type: "in", amt: 300, date: "Yesterday", note: "Movie Ticket Share" },
+      { name: "Campus Cafe", type: "out", amt: 120, date: "Dec 15", note: "QR Payment" }
+    ];
+
+    function renderTxns() {
+      const renderItem = t => `
+        <div class="txn-item">
+          <div class="txn-left">
+            <div class="txn-dot" style="background:${t.type==='in'?'#e6f4ea':'#e8f0fe'}; color:${t.type==='in'?'#0f9d58':'#1a73e8'};">
+              ${t.name.charAt(0).toUpperCase()}
+            </div>
+            <div>
+              <div class="txn-title">${t.name}</div>
+              <div class="txn-sub">${t.date} • ${t.note}</div>
+            </div>
+          </div>
+          <div class="txn-amt ${t.type}">${t.type === 'in' ? '+' : '-'}₹${t.amt.toLocaleString('en-IN')}</div>
+        </div>`;
+
+      document.getElementById('recent-list').innerHTML = txns.slice(0, 3).map(renderItem).join('');
+      document.getElementById('full-history-list').innerHTML = txns.map(renderItem).join('');
+    }
+
+    function updateBalanceUI() {
+      document.getElementById('balance-display').textContent =
+        showBal ? `₹${balance.toLocaleString('en-IN', { minimumFractionDigits: 2 })}` : '₹ ••••••';
+    }
+
+    function toggleBalance() {
+      showBal = !showBal;
+      updateBalanceUI();
+    }
+
+    function showToast(text) {
+      const el = document.getElementById('toast');
+      el.textContent = text;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2400);
+    }
+
+    function switchNav(view, btn) {
+      document.querySelectorAll('.tab-view').forEach(v => v.classList.remove('active'));
+      document.querySelectorAll('.nav-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(`view-${view}`).classList.add('active');
+      btn.classList.add('active');
+    }
+
+    function openPay(name, upi, isRisky) {
+      currentRisky = isRisky;
+      document.getElementById('pay-form-view').style.display = 'block';
+      document.getElementById('pay-success-view').style.display = 'none';
+      document.getElementById('pay-name').value = name;
+      document.getElementById('pay-upi').value = upi;
+      document.getElementById('pay-amt').value = '';
+      document.getElementById('pay-pin').value = '';
+      document.getElementById('scam-alert').classList.toggle('show', isRisky);
+      document.getElementById('pay-modal').classList.add('open');
+    }
+
+    function checkRisk() {
+      const amt = Number(document.getElementById('pay-amt').value || 0);
+      const alertBox = document.getElementById('scam-alert');
+      if (currentRisky || amt >= 10000) {
+        alertBox.classList.add('show');
+      } else {
+        alertBox.classList.remove('show');
+      }
+    }
+
+    function submitPayment() {
+      const name = document.getElementById('pay-name').value.trim() || 'Recipient';
+      const amt = Number(document.getElementById('pay-amt').value);
+      const pin = document.getElementById('pay-pin').value.trim();
+
+      if (!amt || amt <= 0) { showToast('Enter a valid amount'); return; }
+      if (pin.length < 4) { showToast('Enter 4-digit UPI PIN'); return; }
+      if (amt > balance) { showToast('Insufficient balance'); return; }
+
+      balance -= amt;
+      updateBalanceUI();
+      const ref = Math.floor(100000000000 + Math.random() * 900000000000);
+      txns.unshift({ name, type: 'out', amt, date: 'Just now', note: 'UPI Transfer' });
+      renderTxns();
+
+      document.getElementById('success-amt').textContent = `₹${amt.toLocaleString('en-IN')}`;
+      document.getElementById('success-to').textContent = `Paid to ${name}`;
+      document.getElementById('success-ref').textContent = `UPI Ref: ${ref}  •  Verified via SBI`;
+      document.getElementById('pay-form-view').style.display = 'none';
+      document.getElementById('pay-success-view').style.display = 'block';
+    }
+
+    function payReminder() {
+      document.getElementById('reminder-banner').style.display = 'none';
+      openPay('Hostel Group', 'hostel@okaxis', false);
+      document.getElementById('pay-amt').value = '300';
+    }
+
+    function openSplit() {
+      calcSplit();
+      document.getElementById('split-modal').classList.add('open');
+    }
+
+    function calcSplit() {
+      const total = Number(document.getElementById('split-total').value || 0);
+      const count = Math.max(2, Number(document.getElementById('split-count').value || 2));
+      const each = (total / count).toFixed(2);
+      document.getElementById('split-result').textContent = `₹${each}`;
+    }
+
+    function sendSplitReminders() {
+      const desc = document.getElementById('split-desc').value || 'Expense';
+      const each = document.getElementById('split-result').textContent;
+      closeModal('split-modal');
+      showToast(`Smart reminder sent: ${each} each for ${desc}`);
+    }
+
+    function openQR() {
+      document.getElementById('qr-modal').classList.add('open');
+    }
+
+    function simulateQRScan() {
+      closeModal('qr-modal');
+      openPay('Campus Cafe', 'campuscafe@okicici', false);
+      document.getElementById('pay-amt').value = '150';
+      showToast('QR Scanned: Campus Cafe');
+    }
+
+    function openAI() {
+      document.getElementById('ai-modal').classList.add('open');
+    }
+
+    function askAI(question) {
+      const box = document.getElementById('chat-box');
+      box.innerHTML += `<div class="msg user">${question}</div>`;
+
+      let reply = "Your account is active and protected by real-time AI fraud monitoring.";
+      if (question.toLowerCase().includes('spend')) {
+        const spent = txns.filter(t => t.type === 'out').reduce((s, t) => s + t.amt, 0);
+        reply = `You have spent ₹${spent.toLocaleString('en-IN')} across ${txns.filter(t => t.type === 'out').length} recent payments.`;
+      } else if (question.toLowerCase().includes('due') || question.toLowerCase().includes('split')) {
+        reply = "You have 1 electricity bill reminder (₹650) and 1 dinner split (₹300) due tomorrow.";
+      } else if (question.toLowerCase().includes('scam') || question.toLowerCase().includes('protect')) {
+        reply = "I scan every payment request in real time, block risky links, cap daily transfers at ₹1,00,000, and alert you before you enter your UPI PIN.";
+      }
+
+      setTimeout(() => {
+        box.innerHTML += `<div class="msg ai">${reply}</div>`;
+        box.scrollTop = box.scrollHeight;
+      }, 250);
+    }
+
+    function sendAIChat() {
+      const input = document.getElementById('ai-input');
+      const val = input.value.trim();
+      if (!val) return;
+      input.value = '';
+      askAI(val);
+    }
+
+    function closeModal(id) {
+      document.getElementById(id).classList.remove('open');
+    }
+
+    renderTxns();
+    updateBalanceUI();
+  </script>
+</body>
+</html>
+
